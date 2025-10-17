@@ -1,0 +1,84 @@
+import React, { useState } from "react";
+
+const Form = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [isFormValid, setIsFormValid] = useState(false);
+
+  // Email validation function
+  const validateEmail = (email) => {
+    const regex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    return regex.test(email);
+  };
+
+  // Handle email change
+  const handleEmailChange = (e) => {
+    const value = e.target.value;
+    setEmail(value);
+
+    if (!validateEmail(value)) {
+      setEmailError("Please enter a valid email.");
+    } else {
+      setEmailError("");
+    }
+
+    checkFormValidity(value, password);
+  };
+
+  // Handle password change
+  const handlePasswordChange = (e) => {
+    const value = e.target.value;
+    setPassword(value);
+    checkFormValidity(email, value);
+  };
+
+  // Check form validity
+  const checkFormValidity = (email, password) => {
+    if (validateEmail(email) && password.length >= 6) {
+      setIsFormValid(true);
+    } else {
+      setIsFormValid(false);
+    }
+  };
+
+  // Handle form submission
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (isFormValid) {
+      console.log("Form submitted with email:", email, "and password:", password);
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div>
+        <label>Email</label>
+        <input
+          type="email"
+          value={email}
+          onChange={handleEmailChange}
+          placeholder="Enter your email"
+        />
+        {emailError && <p style={{ color: "red" }}>{emailError}</p>}
+      </div>
+      <div>
+        <label>Password</label>
+        <input
+          type="password"
+          value={password}
+          onChange={handlePasswordChange}
+          placeholder="Enter your password"
+        />
+        {password.length < 6 && password.length > 0 && (
+          <p style={{ color: "red" }}>Password must be at least 6 characters long.</p>
+        )}
+      </div>
+      <button type="submit" disabled={!isFormValid}>
+        Submit
+      </button>
+    </form>
+  );
+};
+
+export default Form;
